@@ -216,12 +216,14 @@ main{animation:entra .5s ease}
   .marca img{width:28px}
   .abre-menu{display:block}
   .orc-movel{display:inline-flex!important;height:34px;padding:0 12px;font-size:12.5px;margin-left:auto;margin-right:4px}
-  .menu{position:fixed;inset:64px 0 auto;flex-direction:column;align-items:flex-start;gap:0;background:var(--papel);color:var(--tinta);
-    padding:6px var(--mx) 26px;border-bottom:1px solid var(--linha);transform:translateY(-8px);opacity:0;visibility:hidden;transition:.3s}
+  .menu{position:fixed;inset:64px 0 0;flex-direction:column;align-items:stretch;gap:0;background:var(--papel);color:var(--tinta);
+    padding:12px 28px 40px;overflow-y:auto;transform:translateY(-8px);opacity:0;visibility:hidden;transition:.3s}
   .menu-aberto .menu{transform:none;opacity:1;visibility:visible}
-  .menu a.lk,.topo.sobre-foto .menu a.lk{font:400 28px/1.2 var(--serif);padding:12px 0;width:100%;border-bottom:1px solid var(--linha);color:var(--tinta)}
-  .menu .btn{margin-top:20px;width:100%}
-  .menu-aberto.topo{background:var(--papel);color:var(--tinta)}
+  .menu a.lk,.topo.sobre-foto .menu a.lk{font:300 21px/1.2 var(--sans);letter-spacing:.04em;padding:24px 0 22px;width:100%;border-bottom:1px solid var(--linha);color:var(--bronze)}
+  .menu a.lk[aria-current]{color:var(--tinta)}
+  .menu .btn{display:none}
+  body:has(.topo.menu-aberto){overflow:hidden}
+  .menu-aberto.topo{background:var(--papel);color:var(--tinta);backdrop-filter:none}
   .menu-aberto.topo .marca img{filter:none}
   .tela{height:78svh;min-height:420px}
   .tela:first-child{height:100svh}
@@ -383,7 +385,10 @@ main{animation:entra .5s ease}
 .recados form{display:flex;gap:8px;margin-top:14px}
 .recados form input{flex:1;font:300 14.5px var(--sans);background:transparent;border:1px solid var(--linha);padding:0 12px;height:40px;color:var(--tinta)}
 @media (max-width:900px){
-  .util{position:static;margin-top:18px;font-size:13px;gap:14px;color:var(--cinza)!important}
+  .util{position:static;margin-top:26px;font-size:17px;letter-spacing:.04em;gap:0;color:var(--bronze)!important}
+  .util button{margin-right:44px}
+  .util .sep{display:none}
+  .util a{margin-left:auto}
   .util button[aria-pressed=true]{color:var(--tinta)!important}
   .topo .menu{margin-top:0}
   .painel{grid-template-columns:1fr}
