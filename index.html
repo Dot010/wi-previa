@@ -285,7 +285,7 @@ main{animation:entra .5s ease}
 .campo > label,.campo > .rot{display:block;font-size:14.5px;font-weight:400;margin-bottom:10px}
 .campo .rot i,.campo > label i{font-style:normal;color:var(--bronze)}
 .campo small.dica{display:block;font-size:12.5px;color:var(--cinza);margin:-6px 0 10px}
-.campo input[type=text],.campo input[type=email],.campo input[type=tel],.campo textarea{width:100%;font:300 15.5px/1.5 var(--sans);color:var(--tinta);
+.campo input[type=text],.campo input[type=email],.campo input[type=tel],.campo input[type=password],.campo textarea{width:100%;font:300 15.5px/1.5 var(--sans);color:var(--tinta);
   background:transparent;border:0;border-bottom:1px solid var(--linha);padding:8px 0;border-radius:0;transition:border-color .2s}
 .campo textarea{min-height:92px;resize:vertical;border:1px solid var(--linha);padding:12px 14px}
 .campo input:focus,.campo textarea:focus{outline:none;border-color:var(--tinta)}
@@ -355,6 +355,11 @@ main{animation:entra .5s ease}
 .topo .menu{margin-top:24px}
 /* área do cliente */
 .cli{padding:clamp(32px,4vw,56px) var(--mx) 0}
+.eq-logo{width:84px;height:auto;margin:0 auto 6px;display:block}
+.eq .eq-erro{min-height:20px;font-size:13px;color:var(--bronze);text-align:left;margin:-4px 0 8px}
+.eq-esqueci{display:block;margin:14px auto 0;font-size:13px;color:var(--cinza);text-decoration:underline;text-underline-offset:3px}
+.eq-rapido{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.painel aside .sair{width:100%}
 .acesso{max-width:440px;margin:clamp(20px,5vw,60px) auto 0;text-align:center}
 .acesso .lead{color:var(--cinza);font-size:14.5px;margin-bottom:26px}
 .acesso .campo{text-align:left}
@@ -427,7 +432,8 @@ main{animation:entra .5s ease}
   .pn-grupo dl div{grid-template-columns:1fr;gap:2px}
   .pn-nav{flex-direction:row;overflow-x:auto;border-top:0;gap:18px}.pn-nav button{flex-direction:column;gap:2px;white-space:nowrap;border-bottom-width:2px}
   .pn-nav button[aria-current="true"]{border-bottom-color:var(--bronze);box-shadow:none;padding-left:0}
-  .pn aside dl,.pn aside .btn,.pn aside .sair{display:none}
+  .pn aside dl,.pn aside .btn{display:none}
+  .pn aside .sair{text-align:left;margin-top:-4px;margin-bottom:8px}
   .pn .bloco-c>h2{flex-wrap:wrap;gap:6px 12px;line-height:1.4}
   .pn-st{width:100%}.pn-acoes .btn{flex:1 1 100%}
 }
@@ -980,7 +986,34 @@ const ORC=[
 const ST={novo:"Novo",conversa:"Em conversa",proposta:"Proposta enviada",fechado:"Fechado",nao:"Não seguiu"};
 const CLI=[["Maria Souza","Residência MS, Gramado","Projeto 3D",3,"3 renders esperando aprovação",1],["Paulo e Lívia Becker","Apartamento PB, Canela","Detalhamento",4,"Tudo aprovado",0],["Clínica Vida","Espaço CV, Gramado","Levantamento",1,"Aguardando medidas",0]];
 let PN={aba:"orc",filtro:"todos",aberto:null};
+let EQ="";try{EQ=sessionStorage.getItem("wi-equipe")||""}catch(e){}
+function entradaEquipe(){
+  app.innerHTML=`<div class="pagina" data-so-pt><section class="cli"><div class="acesso eq">
+    <img class="eq-logo" src="img/logo.png" alt="">
+    <div class="tit"><h1>Área da equipe</h1></div>
+    <p class="lead">Entrada da Gabriela e da Scarlett para o painel do escritório.</p>
+    <form id="eq-form" novalidate>
+      <div class="campo"><label for="eq-email">E-mail</label><input id="eq-email" type="email" autocomplete="username"></div>
+      <div class="campo"><label for="eq-senha">Senha</label><input id="eq-senha" type="password" autocomplete="current-password"></div>
+      <p class="eq-erro" id="eq-erro" aria-live="polite"></p>
+      <button class="btn cheio" type="submit">Entrar</button>
+      <button type="button" class="eq-esqueci" id="eq-esqueci">Esqueci minha senha</button>
+    </form>
+    <div class="ou">prévia</div>
+    <p class="nota">Nesta prévia qualquer e-mail e senha entram. No site final, só o e-mail de vocês tem acesso.</p>
+    <div class="eq-rapido"><button class="btn" data-eq="Gabriela">Entrar como Gabriela</button><button class="btn" data-eq="Scarlett">Entrar como Scarlett</button></div>
+  </div></section><div style="height:clamp(56px,7vw,96px)"></div></div>`;
+  const entra=n=>{EQ=n;try{sessionStorage.setItem("wi-equipe",n)}catch(e){};PN={aba:"orc",filtro:"todos",aberto:null};painel();scrollTo(0,0)};
+  app.querySelectorAll("[data-eq]").forEach(b=>b.onclick=()=>entra(b.dataset.eq));
+  const erro=app.querySelector("#eq-erro");
+  app.querySelector("#eq-esqueci").onclick=()=>{erro.textContent="No site final, chega no seu e-mail um link para criar uma senha nova."};
+  app.querySelector("#eq-form").onsubmit=e=>{e.preventDefault();const em=app.querySelector("#eq-email").value.trim(),se=app.querySelector("#eq-senha").value;
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){erro.textContent="Confira o e-mail.";app.querySelector("#eq-email").focus();return}
+    if(!se){erro.textContent="Digite a senha.";app.querySelector("#eq-senha").focus();return}
+    const l=em.toLowerCase();entra(/scarlett|welter/.test(l)?"Scarlett":/gabi|gabriela|ignacio/.test(l)?"Gabriela":em.split("@")[0])};
+}
 function painel(){
+  if(!EQ)return entradaEquipe();
   const n=s=>ORC.filter(o=>o.st===s).length;
   const nav=[["orc","Orçamentos",n("novo")?n("novo")+" novos":""],["cli","Clientes",CLI.length+" ativos"],["proj","Projetos do site",P.length+" no site"]];
   let corpo="";
@@ -1019,12 +1052,13 @@ function painel(){
       <ul class="pn-proj" id="pn-proj">${P.map(p=>`<li><img src="img/${p.s}/01-p.webp" alt="" loading="lazy"><div><b>${p.nome}</b><small>${p.cidade} · ${p.tipo}</small></div><a href="#/projetos/${p.s}">Ver no site</a></li>`).join("")}</ul></section>`}
   app.innerHTML=`<div class="pagina" data-so-pt><section class="cli"><span class="exemplo">Painel de exemplo, com dados fictícios</span>
    <div class="painel pn">
-    <aside><h1>Painel do escritório</h1><p class="sub">Gabriela e Scarlett</p>
+    <aside><h1>Olá, ${esc(EQ)}</h1><p class="sub">Painel do escritório</p>
       <nav class="pn-nav">${nav.map(([k,t,c])=>`<button data-aba="${k}" aria-current="${PN.aba===k}">${t}<small>${c}</small></button>`).join("")}</nav>
       <dl><div><dt>Aviso por e-mail</dt><dd>ligado</dd></div><div><dt>Orçamentos este mês</dt><dd>${ORC.length}</dd></div></dl>
-      <a class="btn" href="#/">Ver o site</a><a class="sair" href="#/previa">Sair</a></aside>
+      <a class="btn" href="#/">Ver o site</a><button class="sair" id="pn-sair">Sair</button></aside>
     <div>${corpo}</div></div></section><div style="height:clamp(56px,7vw,96px)"></div></div>`;
   const de=(sel,fn)=>app.querySelectorAll(sel).forEach(fn);
+  app.querySelector("#pn-sair").onclick=()=>{EQ="";try{sessionStorage.removeItem("wi-equipe")}catch(e){};entradaEquipe();scrollTo(0,0)};
   de("[data-aba]",b=>b.onclick=()=>{PN.aba=b.dataset.aba;PN.aberto=null;painel();scrollTo(0,0)});
   de("[data-f]",b=>b.onclick=()=>{PN.filtro=b.dataset.f;painel()});
   de("[data-o]",b=>b.onclick=()=>{PN.aberto=+b.dataset.o;painel();scrollTo(0,0)});
